@@ -24,8 +24,8 @@ const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", pro
 
 export function loadByokStore() {
   const local = readLocalStore();
-  const cookie = readCookieStore();
-  return newerStore(local, cookie) || emptyStore();
+
+  clearLegacyByokCookie(); return local || emptyStore();
 }
 
 export function getSelectedByokProfile(store = loadByokStore()) {
@@ -167,40 +167,22 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
   };
 }
 
+function stripProfileKeys(store) {
+  if (!store) return store;
+  return { ...store, profiles: store.profiles.map(p => ({ ...p, key: "" })) };
+}
+
 function saveByokStore(store) {
   const normalized = normalizeStore(store);
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(normalized)); } catch {}
-  writeCookieStore(normalized);
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(stripProfileKeys(normalized))); } catch {}
+  clearLegacyByokCookie();
 }
 
 function readLocalStore() {
-  try { return normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); } catch { return null; }
+  try { const store = normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); if (store) localStorage.setItem(STORE_KEY, JSON.stringify(stripProfileKeys(store))); return stripProfileKeys(store); } catch { return null; }
 }
 
-function readCookieStore() {
-  if (!canUseByokCookie() || typeof document === "undefined") return null;
-  const prefix = `${COOKIE_NAME}=`;
-  const part = document.cookie.split("; ").find((c) => c.startsWith(prefix));
-  if (!part) return null;
-  try { return normalizeStore(JSON.parse(decodeURIComponent(part.slice(prefix.length)))); } catch { return null; }
-}
-
-function writeCookieStore(store) {
-  if (!canUseByokCookie() || typeof document === "undefined") return;
-  const value = encodeURIComponent(JSON.stringify(store));
-  const attrs = `Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-  if (value.length <= COOKIE_VALUE_LIMIT) {
-    document.cookie = `${COOKIE_NAME}=${value}; ${attrs}`;
-  } else {
-    document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
-  }
-}
-
-function newerStore(a, b) {
-  if (!a) return b;
-  if (!b) return a;
-  return String(b.updatedAt || "") > String(a.updatedAt || "") ? b : a;
-}
+function clearLegacyByokCookie() { if (canUseByokCookie() && typeof document !== "undefined") { try { document.cookie = COOKIE_NAME + "=; Path=/; Max-Age=0; SameSite=Lax"; } catch {} } }
 
 function normalizeStore(raw) {
   if (!raw || typeof raw !== "object") return null;

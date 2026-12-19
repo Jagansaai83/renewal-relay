@@ -109,7 +109,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  let fallback = null;
+
 
   const accept = (payload) => {
     if (!payload || payload === "[DONE]") return null;
@@ -120,7 +120,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
       return null;
     }
     if (expectId == null || json.id === expectId) return json;
-    if (!fallback) fallback = json;
+
     return null;
   };
 
@@ -151,7 +151,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
     const response = accept(payload);
     if (response) return response;
   }
-  if (fallback) return fallback;
+
   throw new Error("unparseable MCP response");
 }
 
@@ -162,8 +162,8 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
 // whose id matches the request.
 export function parseMaybeSse(text, expectId, onNotification) {
   const trimmed = text.trim();
-  if (trimmed.startsWith("{")) return JSON.parse(trimmed);
-  let fallback = null;
+  if (trimmed.startsWith("{")) { const json = JSON.parse(trimmed); if (expectId != null && json.id !== expectId) throw new Error("MCP response ID mismatch"); return json; }
+
   for (const line of trimmed.split("\n")) {
     const l = line.trim();
     if (!l.startsWith("data:")) continue;
@@ -176,9 +176,9 @@ export function parseMaybeSse(text, expectId, onNotification) {
       continue;
     }
     if (expectId == null || json.id === expectId) return json;
-    if (!fallback) fallback = json;
+
   }
-  if (fallback) return fallback;
+
   throw new Error("unparseable MCP response");
 }
 

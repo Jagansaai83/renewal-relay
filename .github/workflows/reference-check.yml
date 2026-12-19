@@ -30,6 +30,8 @@ jobs:
           node-version: 24
       - name: Verify official runtime and built assets
         run: |
+          git -C upstream apply --check -p4 --directory=skills/agentify-website/runtime ../patches/runtime-security.patch
+          git -C upstream apply -p4 --directory=skills/agentify-website/runtime ../patches/runtime-security.patch
           for site in seller peer; do
             diff -qr "reference-app/$site/runtime" upstream/skills/agentify-website/runtime
             node upstream/skills/agentify-website/scripts/build_network.mjs reference-app/$site/*.hocon --manifest "reference-app/$site/agent-manifest.json" --check
