@@ -3,3 +3,5 @@ reference-app/seller/runtime/** -text
 reference-app/peer/runtime/** -text
 
 patches/runtime-security.patch -text
+
+reference-app/*/runtime/** text eol=lf

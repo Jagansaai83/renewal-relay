@@ -1,7 +1,7 @@
-diff --git a/reference-app/seller/runtime/byok.js b/reference-app/seller/runtime/byok.js
-index d881daf..fe6b38b 100644
---- a/reference-app/seller/runtime/byok.js
-+++ b/reference-app/seller/runtime/byok.js
+diff --git a/skills/agentify-website/runtime/byok.js b/skills/agentify-website/runtime/byok.js
+index 060a548..1a2a5d8 100644
+--- a/skills/agentify-website/runtime/byok.js
++++ b/skills/agentify-website/runtime/byok.js
 @@ -24,8 +24,8 @@ const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", pro
  
  export function loadByokStore() {
@@ -13,7 +13,7 @@ index d881daf..fe6b38b 100644
  }
  
  export function getSelectedByokProfile(store = loadByokStore()) {
-@@ -167,41 +167,23 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
+@@ -167,40 +167,22 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
    };
  }
  
@@ -40,8 +40,9 @@ index d881daf..fe6b38b 100644
 -  const part = document.cookie.split("; ").find((c) => c.startsWith(prefix));
 -  if (!part) return null;
 -  try { return normalizeStore(JSON.parse(decodeURIComponent(part.slice(prefix.length)))); } catch { return null; }
--}
--
++  try { const store = normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); if (store) localStorage.setItem(STORE_KEY, JSON.stringify(stripProfileKeys(store))); return stripProfileKeys(store); } catch { return null; }
+ }
+ 
 -function writeCookieStore(store) {
 -  if (!canUseByokCookie() || typeof document === "undefined") return;
 -  const value = encodeURIComponent(JSON.stringify(store));
@@ -57,18 +58,15 @@ index d881daf..fe6b38b 100644
 -  if (!a) return b;
 -  if (!b) return a;
 -  return String(b.updatedAt || "") > String(a.updatedAt || "") ? b : a;
-+  try { const store = normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); if (store) localStorage.setItem(STORE_KEY, JSON.stringify(stripProfileKeys(store))); return stripProfileKeys(store); } catch { return null; }
- }
- 
+-}
 +function clearLegacyByokCookie() { if (canUseByokCookie() && typeof document !== "undefined") { try { document.cookie = COOKIE_NAME + "=; Path=/; Max-Age=0; SameSite=Lax"; } catch {} } }
-+
+ 
  function normalizeStore(raw) {
    if (!raw || typeof raw !== "object") return null;
-   const profiles = (Array.isArray(raw.profiles) ? raw.profiles : [])
-diff --git a/reference-app/seller/runtime/mcp.js b/reference-app/seller/runtime/mcp.js
-index d2b7c9a..fd94e27 100644
---- a/reference-app/seller/runtime/mcp.js
-+++ b/reference-app/seller/runtime/mcp.js
+diff --git a/skills/agentify-website/runtime/mcp.js b/skills/agentify-website/runtime/mcp.js
+index 50f28bf..2f5862a 100644
+--- a/skills/agentify-website/runtime/mcp.js
++++ b/skills/agentify-website/runtime/mcp.js
 @@ -109,7 +109,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
    const reader = resp.body.getReader();
    const decoder = new TextDecoder();
@@ -119,10 +117,10 @@ index d2b7c9a..fd94e27 100644
    throw new Error("unparseable MCP response");
  }
  
-diff --git a/reference-app/seller/runtime/sandbox.js b/reference-app/seller/runtime/sandbox.js
-index fc3d9d9..ecd0074 100644
---- a/reference-app/seller/runtime/sandbox.js
-+++ b/reference-app/seller/runtime/sandbox.js
+diff --git a/skills/agentify-website/runtime/sandbox.js b/skills/agentify-website/runtime/sandbox.js
+index 53e035b..fd29bde 100644
+--- a/skills/agentify-website/runtime/sandbox.js
++++ b/skills/agentify-website/runtime/sandbox.js
 @@ -6,6 +6,31 @@
  
  import { trustedScriptUrl } from "./trusted-types.js";
@@ -247,10 +245,10 @@ index fc3d9d9..ecd0074 100644
    }
  }
  
-diff --git a/reference-app/seller/runtime/trace.js b/reference-app/seller/runtime/trace.js
-index ca5f75b..ae3eda6 100644
---- a/reference-app/seller/runtime/trace.js
-+++ b/reference-app/seller/runtime/trace.js
+diff --git a/skills/agentify-website/runtime/trace.js b/skills/agentify-website/runtime/trace.js
+index 4d6dbcf..aa67bb6 100644
+--- a/skills/agentify-website/runtime/trace.js
++++ b/skills/agentify-website/runtime/trace.js
 @@ -5,6 +5,16 @@
  // bus powers the live graph, the chronological log, and the JSON export
  // ("HAR for agents"). It is platform glue (an intrinsic), not kernel logic.
@@ -268,41 +266,34 @@ index ca5f75b..ae3eda6 100644
  let SEQ = 0;
  
  export class TraceBus extends EventTarget {
-@@ -14,7 +24,8 @@ export class TraceBus extends EventTarget {
-     this.spans = new Map();
+@@ -15,6 +25,7 @@ export class TraceBus extends EventTarget {
    }
  
--  _emit(ev) {
-+  _emit(ev) {
+   _emit(ev) {
 +    ev = redact(ev);
      ev.seq = SEQ++;
      ev.t = performance.now();
      ev.wall = Date.now();
-@@ -23,7 +34,8 @@ export class TraceBus extends EventTarget {
-   }
+@@ -24,6 +35,7 @@ export class TraceBus extends EventTarget {
  
    // Open a span; returns an id used to close it.
--  start(kind, fields = {}) {
-+  start(kind, fields = {}) {
+   start(kind, fields = {}) {
 +    fields = redact(fields);
      const id = `s${SEQ}`;
      const span = { id, kind, parent: fields.parent ?? null, status: "running", ...fields };
      span.startedAt = performance.now();
-@@ -34,14 +46,16 @@ export class TraceBus extends EventTarget {
- 
+@@ -35,6 +47,7 @@ export class TraceBus extends EventTarget {
    // Attach incremental info to a running span (e.g. a stream chunk).
    // Emits the full merged span so each event is self-contained for the UI.
--  update(id, fields = {}) {
-+  update(id, fields = {}) {
+   update(id, fields = {}) {
 +    fields = redact(fields);
      const span = this.spans.get(id);
      if (!span) return;
      Object.assign(span, fields);
-     this._emit({ phase: "update", ...span, ...fields });
+@@ -42,6 +55,7 @@ export class TraceBus extends EventTarget {
    }
  
--  end(id, fields = {}) {
-+  end(id, fields = {}) {
+   end(id, fields = {}) {
 +    fields = redact(fields);
      const span = this.spans.get(id);
      if (!span) return;
