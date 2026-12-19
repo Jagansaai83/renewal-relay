@@ -8,9 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Check out exact SHA-256 commit
+        shell: bash
+        run: |
+          git --version
+          git clone --no-checkout "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" .
+          git rev-parse --show-object-format
+          if ! git cat-file -e "${GITHUB_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "${GITHUB_REF}"
+          fi
+          git checkout --detach "${GITHUB_SHA}"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
       - uses: actions/checkout@v4
         with:
           repository: cognizant-ai-labs/agentic-web
