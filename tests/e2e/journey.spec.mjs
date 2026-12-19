@@ -2,6 +2,18 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFile } from "node:fs/promises";
 test.beforeEach(async ({ page }) => {
+  page.on("pageerror", (error) =>
+    console.error("Browser error:", error.message),
+  );
+  page.on("console", (message) => {
+    if (message.type() === "error")
+      console.error("Browser console:", message.text());
+  });
+  const module = await page.request.get("/ui.mjs");
+  expect(module.ok()).toBe(true);
+  expect(module.headers()["content-type"]).toMatch(
+    /(?:text|application)\/javascript/i,
+  );
   await page.goto("/");
   await expect(page.locator("#status")).toHaveText("Network loaded");
 });
@@ -47,9 +59,25 @@ test("denied peer never contacts destination, then recovers", async ({
   expect(exported.peerReview.network).toBe("buyer_relay");
   expect(exported.reviewed).toBe(false);
 });
-test("keyboard, viewport, theme and accessible result", async ({ page }) => {
+test("keyboard, viewport, theme and accessible result", async ({
+  page,
+  browserName,
+}) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.keyboard.press("Tab");
+  // In macOS WebKit, default Safari keyboard navigation can skip links.
+  // Option-Tab includes links; repeat from a fresh page to test real keyboard focus.
+  if (
+    browserName === "webkit" &&
+    process.platform === "darwin" &&
+    !(await page
+      .locator(".skip")
+      .evaluate((link) => link === document.activeElement))
+  ) {
+    await page.reload();
+    await expect(page.locator("#status")).toHaveText("Network loaded");
+    await page.keyboard.press("Alt+Tab");
+  }
   await expect(page.locator(".skip")).toBeFocused();
   await page.locator("#demo").click();
   await expect(page.locator("#status")).toHaveText("Awaiting review");
