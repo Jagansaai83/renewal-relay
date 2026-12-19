@@ -1,0 +1,300 @@
+diff --git a/skills/agentify-website/runtime/byok.js b/skills/agentify-website/runtime/byok.js
+index 060a548..1a2a5d8 100644
+--- a/skills/agentify-website/runtime/byok.js
++++ b/skills/agentify-website/runtime/byok.js
+@@ -24,8 +24,8 @@ const emptyStore = () => ({ version: VERSION, selectedId: "", updatedAt: "", pro
+ 
+ export function loadByokStore() {
+   const local = readLocalStore();
+-  const cookie = readCookieStore();
+-  return newerStore(local, cookie) || emptyStore();
++
++  clearLegacyByokCookie(); return local || emptyStore();
+ }
+ 
+ export function getSelectedByokProfile(store = loadByokStore()) {
+@@ -167,40 +167,22 @@ export function loadTabByokSetup(savedProfile = getSelectedByokProfile()) {
+   };
+ }
+ 
++function stripProfileKeys(store) {
++  if (!store) return store;
++  return { ...store, profiles: store.profiles.map(p => ({ ...p, key: "" })) };
++}
++
+ function saveByokStore(store) {
+   const normalized = normalizeStore(store);
+-  try { localStorage.setItem(STORE_KEY, JSON.stringify(normalized)); } catch {}
+-  writeCookieStore(normalized);
++  try { localStorage.setItem(STORE_KEY, JSON.stringify(stripProfileKeys(normalized))); } catch {}
++  clearLegacyByokCookie();
+ }
+ 
+ function readLocalStore() {
+-  try { return normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); } catch { return null; }
+-}
+-
+-function readCookieStore() {
+-  if (!canUseByokCookie() || typeof document === "undefined") return null;
+-  const prefix = `${COOKIE_NAME}=`;
+-  const part = document.cookie.split("; ").find((c) => c.startsWith(prefix));
+-  if (!part) return null;
+-  try { return normalizeStore(JSON.parse(decodeURIComponent(part.slice(prefix.length)))); } catch { return null; }
++  try { const store = normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || "null")); if (store) localStorage.setItem(STORE_KEY, JSON.stringify(stripProfileKeys(store))); return stripProfileKeys(store); } catch { return null; }
+ }
+ 
+-function writeCookieStore(store) {
+-  if (!canUseByokCookie() || typeof document === "undefined") return;
+-  const value = encodeURIComponent(JSON.stringify(store));
+-  const attrs = `Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+-  if (value.length <= COOKIE_VALUE_LIMIT) {
+-    document.cookie = `${COOKIE_NAME}=${value}; ${attrs}`;
+-  } else {
+-    document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
+-  }
+-}
+-
+-function newerStore(a, b) {
+-  if (!a) return b;
+-  if (!b) return a;
+-  return String(b.updatedAt || "") > String(a.updatedAt || "") ? b : a;
+-}
++function clearLegacyByokCookie() { if (canUseByokCookie() && typeof document !== "undefined") { try { document.cookie = COOKIE_NAME + "=; Path=/; Max-Age=0; SameSite=Lax"; } catch {} } }
+ 
+ function normalizeStore(raw) {
+   if (!raw || typeof raw !== "object") return null;
+diff --git a/skills/agentify-website/runtime/mcp.js b/skills/agentify-website/runtime/mcp.js
+index 50f28bf..2f5862a 100644
+--- a/skills/agentify-website/runtime/mcp.js
++++ b/skills/agentify-website/runtime/mcp.js
+@@ -109,7 +109,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
+   const reader = resp.body.getReader();
+   const decoder = new TextDecoder();
+   let buffer = "";
+-  let fallback = null;
++
+ 
+   const accept = (payload) => {
+     if (!payload || payload === "[DONE]") return null;
+@@ -120,7 +120,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
+       return null;
+     }
+     if (expectId == null || json.id === expectId) return json;
+-    if (!fallback) fallback = json;
++
+     return null;
+   };
+ 
+@@ -151,7 +151,7 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
+     const response = accept(payload);
+     if (response) return response;
+   }
+-  if (fallback) return fallback;
++
+   throw new Error("unparseable MCP response");
+ }
+ 
+@@ -162,8 +162,8 @@ export async function readJsonRpcResponse(resp, expectId, onNotification) {
+ // whose id matches the request.
+ export function parseMaybeSse(text, expectId, onNotification) {
+   const trimmed = text.trim();
+-  if (trimmed.startsWith("{")) return JSON.parse(trimmed);
+-  let fallback = null;
++  if (trimmed.startsWith("{")) { const json = JSON.parse(trimmed); if (expectId != null && json.id !== expectId) throw new Error("MCP response ID mismatch"); return json; }
++
+   for (const line of trimmed.split("\n")) {
+     const l = line.trim();
+     if (!l.startsWith("data:")) continue;
+@@ -176,9 +176,9 @@ export function parseMaybeSse(text, expectId, onNotification) {
+       continue;
+     }
+     if (expectId == null || json.id === expectId) return json;
+-    if (!fallback) fallback = json;
++
+   }
+-  if (fallback) return fallback;
++
+   throw new Error("unparseable MCP response");
+ }
+ 
+diff --git a/skills/agentify-website/runtime/sandbox.js b/skills/agentify-website/runtime/sandbox.js
+index 53e035b..fd29bde 100644
+--- a/skills/agentify-website/runtime/sandbox.js
++++ b/skills/agentify-website/runtime/sandbox.js
+@@ -6,6 +6,31 @@
+ 
+ import { trustedScriptUrl } from "./trusted-types.js";
+ 
++async function fetchBoundedBundle(url) {
++  const limit = 5 * 1024 * 1024;
++  const resp = await fetch(url, { signal: AbortSignal.timeout(10000), credentials: "omit", redirect: "error" });
++  if (!resp.ok) throw new Error("Bundle download failed: " + resp.status);
++  if (Number(resp.headers.get("content-length")) > limit) { await resp.body?.cancel(); throw new Error("Bundle size limit exceeded"); }
++  if (!resp.body) throw new Error("Missing bundle response body");
++  const reader = resp.body.getReader();
++  const decoder = new TextDecoder();
++  let size = 0;
++  let code = "";
++  try {
++    while (true) {
++      const {done,value} = await reader.read();
++      if (done) break;
++      size += value.byteLength;
++      if (size > limit) throw new Error("Bundle size limit exceeded");
++      code += decoder.decode(value, {stream:true});
++    }
++    return code + decoder.decode();
++  } finally {
++    try { await reader.cancel(); } catch {}
++    reader.releaseLock();
++  }
++}
++
+ export class ToolSandbox {
+   constructor({ workerUrl, trace }) {
+     this.workerUrl = workerUrl;
+@@ -24,9 +49,7 @@ export class ToolSandbox {
+     if (!url) throw new Error("coded tool requested but no bundle URL is configured");
+     const cacheKey = integrity ? `${url}#${integrity}` : url;
+     if (this.bundles.has(cacheKey)) return this.bundles.get(cacheKey);
+-    const resp = await fetch(url);
+-    if (!resp.ok) throw new Error(`failed to fetch coded-tool bundle ${url}: ${resp.status}`);
+-    const code = await resp.text();
++    const code = await fetchBoundedBundle(url);
+     assertNoExternalImports(code, url);
+     if (integrity) await verifyIntegrity(code, integrity, url);
+     this.bundles.set(cacheKey, code);
+@@ -53,18 +76,17 @@ export class ToolSandbox {
+         return;
+       }
+       this.pending.delete(id);
++      clearTimeout(p.timer);
+       if (ok) p.resolve({ result, slyData });
+       else p.reject(new Error(error));
+     };
+     this.worker.onerror = (e) => {
+-      for (const p of this.pending.values()) p.reject(new Error(e.message || "sandbox worker error"));
+-      this.pending.clear();
++      this.dispose(new Error(e.message || "sandbox worker error"));
+     };
+   }
+ 
+   // Runs a coded tool. `permittedSly` is the allow-filtered sly_data slice.
+   async invoke({ bundleUrl, integrity, className, args, permittedSly, origin, parentSpan, timeoutMs = 15000, onProgress }) {
+-    this._ensure();
+     const id = ++this.seq;
+     const span = this.trace?.start("tool_call", {
+       parent: parentSpan,
+@@ -75,15 +97,29 @@ export class ToolSandbox {
+     });
+     try {
+       const bundleCode = await this._bundleSource(bundleUrl, integrity);
++      this._ensure();
+       const result = await new Promise((resolve, reject) => {
+-        this.pending.set(id, { resolve, reject, span, origin, className, onProgress });
+-        this.worker.postMessage({ id, bundleCode, cacheKey: bundleUrl, className, args, slyData: permittedSly });
+-        setTimeout(() => {
++        const timer = setTimeout(() => {
+           if (this.pending.has(id)) {
+-            this.pending.delete(id);
+-            reject(new Error(`coded tool '${className}' timed out after ${timeoutMs}ms`));
++            this.dispose(new Error(`coded tool '${className}' timed out after ${timeoutMs}ms`));
+           }
+         }, timeoutMs);
++
++        this.pending.set(id, {
++          resolve, reject, span, origin,
++          className, onProgress, timer
++        });
++
++        try {
++          this.worker.postMessage({
++            id, bundleCode, cacheKey: bundleUrl,
++            className, args, slyData: permittedSly
++          });
++        } catch (error) {
++          clearTimeout(timer);
++          this.pending.delete(id);
++          reject(error);
++        }
+       });
+       this.trace?.end(span, { result: result.result });
+       return result; // { result, slyData }
+@@ -93,9 +129,22 @@ export class ToolSandbox {
+     }
+   }
+ 
+-  dispose() {
+-    this.worker?.terminate();
++  dispose(error = new Error("sandbox worker disposed")) {
++    const worker = this.worker;
+     this.worker = null;
++
++    if (worker) {
++      worker.onmessage = null;
++      worker.onerror = null;
++      worker.terminate();
++    }
++
++    for (const p of this.pending.values()) {
++      clearTimeout(p.timer);
++      p.reject(error);
++    }
++
++    this.pending.clear();
+   }
+ }
+ 
+diff --git a/skills/agentify-website/runtime/trace.js b/skills/agentify-website/runtime/trace.js
+index 4d6dbcf..aa67bb6 100644
+--- a/skills/agentify-website/runtime/trace.js
++++ b/skills/agentify-website/runtime/trace.js
+@@ -5,6 +5,16 @@
+ // bus powers the live graph, the chronological log, and the JSON export
+ // ("HAR for agents"). It is platform glue (an intrinsic), not kernel logic.
+ 
++function redact(value, seen = new WeakSet()) {
++  if (typeof value === "string") return value.replace(/Bearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer [REDACTED]");
++  if (value === null || typeof value !== "object") return value;
++  if (seen.has(value)) return "[CIRCULAR]";
++  seen.add(value);
++  const result = Array.isArray(value) ? value.map(v => redact(v, seen)) : Object.fromEntries(Object.entries(value).map(([k,v]) => [k, /^(apikey|key|authorization|password|passwd|secret|clientsecret|token|accesstoken|refreshtoken|cookie|setcookie|credentials|xapikey)$/i.test(k.replace(/[^a-z0-9]/gi, "")) ? "[REDACTED]" : redact(v, seen)]));
++  seen.delete(value);
++  return result;
++}
++
+ let SEQ = 0;
+ 
+ export class TraceBus extends EventTarget {
+@@ -15,6 +25,7 @@ export class TraceBus extends EventTarget {
+   }
+ 
+   _emit(ev) {
++    ev = redact(ev);
+     ev.seq = SEQ++;
+     ev.t = performance.now();
+     ev.wall = Date.now();
+@@ -24,6 +35,7 @@ export class TraceBus extends EventTarget {
+ 
+   // Open a span; returns an id used to close it.
+   start(kind, fields = {}) {
++    fields = redact(fields);
+     const id = `s${SEQ}`;
+     const span = { id, kind, parent: fields.parent ?? null, status: "running", ...fields };
+     span.startedAt = performance.now();
+@@ -35,6 +47,7 @@ export class TraceBus extends EventTarget {
+   // Attach incremental info to a running span (e.g. a stream chunk).
+   // Emits the full merged span so each event is self-contained for the UI.
+   update(id, fields = {}) {
++    fields = redact(fields);
+     const span = this.spans.get(id);
+     if (!span) return;
+     Object.assign(span, fields);
+@@ -42,6 +55,7 @@ export class TraceBus extends EventTarget {
+   }
+ 
+   end(id, fields = {}) {
++    fields = redact(fields);
+     const span = this.spans.get(id);
+     if (!span) return;
+     Object.assign(span, fields, { status: fields.status || "ok" });

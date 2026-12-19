@@ -6,6 +6,31 @@
 
 import { trustedScriptUrl } from "./trusted-types.js";
 
+async function fetchBoundedBundle(url) {
+  const limit = 5 * 1024 * 1024;
+  const resp = await fetch(url, { signal: AbortSignal.timeout(10000), credentials: "omit", redirect: "error" });
+  if (!resp.ok) throw new Error("Bundle download failed: " + resp.status);
+  if (Number(resp.headers.get("content-length")) > limit) { await resp.body?.cancel(); throw new Error("Bundle size limit exceeded"); }
+  if (!resp.body) throw new Error("Missing bundle response body");
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let code = "";
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw new Error("Bundle size limit exceeded");
+      code += decoder.decode(value, {stream:true});
+    }
+    return code + decoder.decode();
+  } finally {
+    try { await reader.cancel(); } catch {}
+    reader.releaseLock();
+  }
+}
+
 export class ToolSandbox {
   constructor({ workerUrl, trace }) {
     this.workerUrl = workerUrl;
@@ -24,9 +49,7 @@ export class ToolSandbox {
     if (!url) throw new Error("coded tool requested but no bundle URL is configured");
     const cacheKey = integrity ? `${url}#${integrity}` : url;
     if (this.bundles.has(cacheKey)) return this.bundles.get(cacheKey);
-    const resp = await fetch(url);
-    if (!resp.ok) throw new Error(`failed to fetch coded-tool bundle ${url}: ${resp.status}`);
-    const code = await resp.text();
+    const code = await fetchBoundedBundle(url);
     assertNoExternalImports(code, url);
     if (integrity) await verifyIntegrity(code, integrity, url);
     this.bundles.set(cacheKey, code);
@@ -53,18 +76,17 @@ export class ToolSandbox {
         return;
       }
       this.pending.delete(id);
+      clearTimeout(p.timer);
       if (ok) p.resolve({ result, slyData });
       else p.reject(new Error(error));
     };
     this.worker.onerror = (e) => {
-      for (const p of this.pending.values()) p.reject(new Error(e.message || "sandbox worker error"));
-      this.pending.clear();
+      this.dispose(new Error(e.message || "sandbox worker error"));
     };
   }
 
   // Runs a coded tool. `permittedSly` is the allow-filtered sly_data slice.
   async invoke({ bundleUrl, integrity, className, args, permittedSly, origin, parentSpan, timeoutMs = 15000, onProgress }) {
-    this._ensure();
     const id = ++this.seq;
     const span = this.trace?.start("tool_call", {
       parent: parentSpan,
@@ -75,15 +97,29 @@ export class ToolSandbox {
     });
     try {
       const bundleCode = await this._bundleSource(bundleUrl, integrity);
+      this._ensure();
       const result = await new Promise((resolve, reject) => {
-        this.pending.set(id, { resolve, reject, span, origin, className, onProgress });
-        this.worker.postMessage({ id, bundleCode, cacheKey: bundleUrl, className, args, slyData: permittedSly });
-        setTimeout(() => {
+        const timer = setTimeout(() => {
           if (this.pending.has(id)) {
-            this.pending.delete(id);
-            reject(new Error(`coded tool '${className}' timed out after ${timeoutMs}ms`));
+            this.dispose(new Error(`coded tool '${className}' timed out after ${timeoutMs}ms`));
           }
         }, timeoutMs);
+
+        this.pending.set(id, {
+          resolve, reject, span, origin,
+          className, onProgress, timer
+        });
+
+        try {
+          this.worker.postMessage({
+            id, bundleCode, cacheKey: bundleUrl,
+            className, args, slyData: permittedSly
+          });
+        } catch (error) {
+          clearTimeout(timer);
+          this.pending.delete(id);
+          reject(error);
+        }
       });
       this.trace?.end(span, { result: result.result });
       return result; // { result, slyData }
@@ -93,9 +129,22 @@ export class ToolSandbox {
     }
   }
 
-  dispose() {
-    this.worker?.terminate();
+  dispose(error = new Error("sandbox worker disposed")) {
+    const worker = this.worker;
     this.worker = null;
+
+    if (worker) {
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+    }
+
+    for (const p of this.pending.values()) {
+      clearTimeout(p.timer);
+      p.reject(error);
+    }
+
+    this.pending.clear();
   }
 }
 

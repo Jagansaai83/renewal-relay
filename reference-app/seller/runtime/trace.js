@@ -5,6 +5,16 @@
 // bus powers the live graph, the chronological log, and the JSON export
 // ("HAR for agents"). It is platform glue (an intrinsic), not kernel logic.
 
+function redact(value, seen = new WeakSet()) {
+  if (typeof value === "string") return value.replace(/Bearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer [REDACTED]");
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return "[CIRCULAR]";
+  seen.add(value);
+  const result = Array.isArray(value) ? value.map(v => redact(v, seen)) : Object.fromEntries(Object.entries(value).map(([k,v]) => [k, /^(apikey|key|authorization|password|passwd|secret|clientsecret|token|accesstoken|refreshtoken|cookie|setcookie|credentials|xapikey)$/i.test(k.replace(/[^a-z0-9]/gi, "")) ? "[REDACTED]" : redact(v, seen)]));
+  seen.delete(value);
+  return result;
+}
+
 let SEQ = 0;
 
 export class TraceBus extends EventTarget {
@@ -15,6 +25,7 @@ export class TraceBus extends EventTarget {
   }
 
   _emit(ev) {
+    ev = redact(ev);
     ev.seq = SEQ++;
     ev.t = performance.now();
     ev.wall = Date.now();
@@ -24,6 +35,7 @@ export class TraceBus extends EventTarget {
 
   // Open a span; returns an id used to close it.
   start(kind, fields = {}) {
+    fields = redact(fields);
     const id = `s${SEQ}`;
     const span = { id, kind, parent: fields.parent ?? null, status: "running", ...fields };
     span.startedAt = performance.now();
@@ -35,6 +47,7 @@ export class TraceBus extends EventTarget {
   // Attach incremental info to a running span (e.g. a stream chunk).
   // Emits the full merged span so each event is self-contained for the UI.
   update(id, fields = {}) {
+    fields = redact(fields);
     const span = this.spans.get(id);
     if (!span) return;
     Object.assign(span, fields);
@@ -42,6 +55,7 @@ export class TraceBus extends EventTarget {
   }
 
   end(id, fields = {}) {
+    fields = redact(fields);
     const span = this.spans.get(id);
     if (!span) return;
     Object.assign(span, fields, { status: fields.status || "ok" });
