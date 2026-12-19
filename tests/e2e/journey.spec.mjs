@@ -65,11 +65,11 @@ test("keyboard, viewport, theme and accessible result", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.keyboard.press("Tab");
-  // In macOS WebKit, default Safari keyboard navigation can skip links.
-  // Option-Tab includes links; repeat from a fresh page to test real keyboard focus.
+  // WebKit may restrict default Tab traversal to form controls (including on
+  // Windows runners). Exercise its alternate full keyboard navigation from
+  // a fresh page when Tab did not focus the explicit skip link.
   if (
     browserName === "webkit" &&
-    process.platform === "darwin" &&
     !(await page
       .locator(".skip")
       .evaluate((link) => link === document.activeElement))
@@ -79,6 +79,9 @@ test("keyboard, viewport, theme and accessible result", async ({
     await page.keyboard.press("Alt+Tab");
   }
   await expect(page.locator(".skip")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#workspace$/);
+  await expect(page.locator("#workspace")).toBeFocused();
   await page.locator("#demo").click();
   await expect(page.locator("#status")).toHaveText("Awaiting review");
   for (const width of [360, 390, 768, 1024, 1440]) {
