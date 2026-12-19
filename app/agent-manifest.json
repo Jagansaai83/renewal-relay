@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "renewal_relay",
+      "front_man": "coordinator",
+      "hocon": "renewal_relay.network.json"
+    }
+  ],
+  "allowed_peers": []
+}

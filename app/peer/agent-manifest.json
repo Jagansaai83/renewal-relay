@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "buyer_relay",
+      "front_man": "buyer_planner",
+      "hocon": "buyer_relay.network.json"
+    }
+  ],
+  "allowed_peers": []
+}

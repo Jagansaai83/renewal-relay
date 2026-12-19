@@ -1,0 +1,43 @@
+name: Quality gates
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run html
+      - run: npm run contracts
+      - run: npm run validate
+      - run: npm run coverage
+      - run: npm audit --audit-level=high
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps
+      - if: runner.os != 'Linux'
+        run: npx playwright install
+      - run: npm run e2e
+      - if: runner.os == 'Linux'
+        run: npm run lighthouse
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-${{ matrix.os }}
+          path: |
+            test-results/
+            .lighthouseci/exports/

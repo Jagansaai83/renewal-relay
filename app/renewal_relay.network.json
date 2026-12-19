@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "description": "Evidence-based SaaS renewal preparation for customer success teams"
+  },
+  "max_steps": 8,
+  "max_execution_seconds": 45,
+  "tools": [
+    {
+      "name": "coordinator",
+      "function": {
+        "description": "Coordinates renewal preparation",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Combine analyst outputs with supplied account data. Cite evidence identifiers; no invented facts, no commitments or outbound messages.",
+      "tools": ["risk_analyst", "engagement_planner"]
+    },
+    {
+      "name": "risk_analyst",
+      "function": {
+        "description": "Identifies renewal risk signals",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Use only facts in supplied request; classify urgency and uncertainties without predictive claims."
+    },
+    {
+      "name": "engagement_planner",
+      "function": {
+        "description": "Drafts follow-up actions",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Suggest next actions and an unsent customer email; no discount or pricing promises."
+    }
+  ]
+}

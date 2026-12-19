@@ -1,0 +1,41 @@
+[
+  {
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "lcpMs": 756.02,
+    "cls": 0,
+    "fetchTime": "2026-12-19T15:16:12.252Z",
+    "lighthouseVersion": "13.9.0"
+  },
+  {
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "lcpMs": 754.654,
+    "cls": 0,
+    "fetchTime": "2026-12-19T15:16:19.489Z",
+    "lighthouseVersion": "13.9.0"
+  },
+  {
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "lcpMs": 754.1769999999999,
+    "cls": 0,
+    "fetchTime": "2026-12-19T15:16:26.496Z",
+    "lighthouseVersion": "13.9.0"
+  }
+]

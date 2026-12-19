@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "description": "Independent buyer-side procurement checklist"
+  },
+  "max_steps": 5,
+  "max_execution_seconds": 45,
+  "tools": [
+    {
+      "name": "buyer_planner",
+      "function": {
+        "description": "Prepares a buyer-side renewal checklist",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Identify questions for procurement, security and finance. Use only supplied facts; do not claim approval or authorize purchase.",
+      "tools": ["buyer_reviewer"]
+    },
+    {
+      "name": "buyer_reviewer",
+      "function": {
+        "description": "Checks the proposed renewal plan",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Identify missing information and explicitly mark unresolved prerequisites."
+    }
+  ]
+}

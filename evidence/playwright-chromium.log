@@ -1,0 +1,88 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET / HTTP/1.1" 200 -
+
+Running 8 tests using 1 worker
+
+(node:36) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:02] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+  ✓  1 [Chromium desktop] › tests/e2e/journey.spec.mjs:8:1 › demo, review and download (415ms)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /peer/agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /peer/buyer_relay.network.json HTTP/1.1" 200 -
+  ✓  2 [Chromium desktop] › tests/e2e/journey.spec.mjs:18:1 › denied peer never contacts destination, then recovers (490ms)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:03] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+  ✓  3 [Chromium desktop] › tests/e2e/journey.spec.mjs:50:1 › keyboard, viewport, theme and accessible result (1.5s)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+  ✓  4 [Chromium desktop] › tests/e2e/journey.spec.mjs:76:1 › offline after load core demo remains functional (190ms)
+(node:229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:05] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+  ✓  5 [Chromium mobile] › tests/e2e/journey.spec.mjs:8:1 › demo, review and download (316ms)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /peer/agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /peer/buyer_relay.network.json HTTP/1.1" 200 -
+  ✓  6 [Chromium mobile] › tests/e2e/journey.spec.mjs:18:1 › denied peer never contacts destination, then recovers (413ms)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:06] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+  ✓  7 [Chromium mobile] › tests/e2e/journey.spec.mjs:50:1 › keyboard, viewport, theme and accessible result (1.4s)
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /style.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /ui.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /runtime.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /grounding.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /safety.mjs HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /agent-manifest.json HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [19/Dec/2026 15:19:08] "GET /renewal_relay.network.json HTTP/1.1" 200 -
+  ✓  8 [Chromium mobile] › tests/e2e/journey.spec.mjs:76:1 › offline after load core demo remains functional (166ms)
+
+  8 passed (6.3s)

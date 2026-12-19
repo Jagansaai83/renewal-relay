@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Evidence-led renewal preparation using browser-local agent networks."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Renewal Relay | Evidence-led renewals</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <header>
+      <div class="mark">R</div>
+      <div>
+        <strong id="brand">Renewal Relay</strong
+        ><small id="subtitle">Customer success workspace</small>
+      </div>
+      <nav aria-label="Main">
+        <a href="#workspace">Console</a><a href="#network">Network</a
+        ><a href="#settings">Settings</a><a href="#about">How it works</a>
+      </nav>
+      <button id="theme" type="button" class="secondary">Toggle theme</button>
+    </header>
+    <main>
+      <section class="intro">
+        <span>ACCOUNT INTELLIGENCE</span>
+        <h1 id="headline">Make renewal decisions with evidence.</h1>
+        <p>
+          Bring account signals and buyer-side questions together in your
+          browser. Review every recommendation before acting.
+        </p>
+        <button id="demo" type="button">Load fictional demo</button
+        ><span class="pill" id="mode">Demo · no API key</span>
+      </section>
+      <section class="stats" aria-label="Privacy and workflow">
+        <div>
+          <strong>Local-first</strong
+          ><small>Account details stay in your browser in demo mode</small>
+        </div>
+        <div>
+          <strong>Traceable</strong
+          ><small>Every risk flag links to supplied evidence</small>
+        </div>
+        <div>
+          <strong>Human-reviewed</strong
+          ><small>No messages or purchases sent automatically</small>
+        </div>
+      </section>
+      <div id="workspace" class="layout">
+        <section class="panel">
+          <h2>Account details</h2>
+          <form id="case">
+            <label
+              >Account name<input
+                type="text"
+                id="account"
+                required
+                maxlength="150"
+                value="Acme Studio (fictional)"
+            /></label>
+            <div class="pair">
+              <label
+                >Days to renewal<input
+                  id="days"
+                  type="number"
+                  min="0"
+                  max="3650"
+                  required
+                  value="21" /></label
+              ><label
+                >License utilization (%)<input
+                  id="usage"
+                  type="number"
+                  min="0"
+                  max="100"
+                  required
+                  value="42"
+              /></label>
+            </div>
+            <label
+              >Open support cases<input
+                id="cases"
+                type="number"
+                min="0"
+                max="10000"
+                required
+                value="2" /></label
+            ><label
+              >Customer sentiment<select id="sentiment">
+                <option>Unknown</option>
+                <option selected>Concerned</option>
+                <option>Positive</option>
+                <option>Neutral</option>
+              </select></label
+            ><label
+              >Notes (fictional or authorized only)<textarea
+                id="notes"
+                maxlength="2000"
+                rows="3"
+              >
+Customer asked for onboarding help.</textarea></label
+            ><button id="run" type="submit">Prepare renewal plan</button>
+          </form>
+          <div class="peerbox">
+            <h3>Connect a companion network</h3>
+            <label
+              >Peer network URL<input
+                id="peerurl"
+                type="url"
+                placeholder="https://example.org/buyer_relay" /></label
+            ><label class="check"
+              ><input id="shareflags" type="checkbox" /> Include only evidence
+              categories and attention flags in peer request</label
+            ><button id="peer" class="secondary" type="button">
+              Review &amp; load peer
+            </button>
+            <p class="muted">
+              Only public definitions are fetched. By default, the peer executes
+              locally on a synthetic request. Optionally use an approved,
+              minimized handoff.
+            </p>
+          </div>
+        </section>
+        <section class="panel result">
+          <div class="resulthead">
+            <h2>Decision workspace</h2>
+            <span id="status" role="status">Starting</span>
+          </div>
+          <div id="output" aria-live="polite">
+            <p class="muted">
+              Run the demo or enter your own authorized account signals.
+            </p>
+          </div>
+          <div id="actions" hidden>
+            <button type="button" id="approve" class="secondary">
+              Mark reviewed</button
+            ><button type="button" id="download" class="secondary">
+              Export plan
+            </button>
+          </div>
+          <h3>Activity and provenance</h3>
+          <ol id="trace" aria-live="polite" aria-label="Execution log"></ol>
+          <div id="peerresult" aria-live="polite"></div>
+        </section>
+      </div>
+      <section class="panel" id="network">
+        <h2>Agent network</h2>
+        <div class="graph" id="graph"></div>
+        <p class="muted">
+          The prototype interprets a limited declarative agent graph, with
+          bounded local execution.
+        </p>
+        <a href="agent-manifest.json" id="manifest">Open manifest</a> ·
+        <a href="renewal_relay.network.json" id="definition"
+          >Open network JSON</a
+        >
+      </section>
+      <section class="panel" id="settings">
+        <h2>Inference settings</h2>
+        <p>
+          Default: scripted demo responses. Live inference sends request text to
+          the chosen provider; a provider may charge for requests. Your key is
+          held in tab memory only.
+        </p>
+        <form id="settingsform">
+          <label
+            >Provider<select id="provider">
+              <option value="demo">Scripted demo (free)</option>
+              <option value="openai">OpenAI-compatible</option>
+              <option value="anthropic">Anthropic direct</option>
+              <option value="otari">Otari-compatible router</option>
+            </select></label
+          ><label
+            >Full model API endpoint<input
+              id="endpoint"
+              type="url"
+              placeholder="https://api.example.com/v1/chat/completions" /></label
+          ><label
+            >Model<input
+              type="text"
+              id="model"
+              placeholder="Provider model ID" /></label
+          ><label
+            >API key<!-- html-validate-disable-next autocomplete-password: API key must not be suggested as a saved account password -->
+            <input id="key" type="password" autocomplete="off"
+          /></label>
+          <div class="pair">
+            <button type="submit">Apply settings</button
+            ><button id="clear" class="secondary" type="button">
+              Clear credentials
+            </button>
+          </div>
+        </form>
+      </section>
+      <section class="panel" id="about">
+        <h2>How it works</h2>
+        <p>
+          Account signals form an evidence ledger. Specialist agents prepare
+          review suggestions, followed by a coordinator. A separate buyer
+          checklist network can be loaded with consent and run locally; no
+          purchase or email is sent.
+        </p>
+        <p>
+          Prototype inspired by the
+          <a href="https://github.com/cognizant-ai-labs/agentic-web"
+            >Open Agentic Web specification</a
+          >. Full standard conformance is not yet certified.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Renewal Relay · Original development prototype · No production customer
+      data
+    </footer>
+    <script type="module" src="../ui.mjs"></script>
+  </body>
+</html>

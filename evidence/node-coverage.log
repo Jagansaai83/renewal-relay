@@ -1,0 +1,48 @@
+
+> coverage
+> node --test --experimental-test-coverage tests/*.test.mjs
+
+✔ 1000 generated valid accounts: priority matches count and handoff drops private fields (42.665129ms)
+✔ 100 generated cyclic graphs fail validation (10.109676ms)
+✔ data graph validates and rejects duplicate/cyclic agents (2.680778ms)
+✔ executes delegated agents before front agent (1.750303ms)
+✔ budget exhaustion and provider error propagate (0.633096ms)
+✔ two-site mock composition both directions with approval and no credentials (8.03992ms)
+✔ model adapter key used only for selected endpoint; no redirect (0.651754ms)
+✔ key session clear and deterministic risk evidence (0.45055ms)
+✔ grounded local read action enforces typed evidence inputs and stays immutable (0.603301ms)
+✔ minimal handoff excludes name, free text and exact metrics; rejects extras (0.548959ms)
+✔ peer checklist changes with approved categories without customer details (0.58923ms)
+✔ four fictional renewal scenarios produce expected evidence-ranked priority (0.245541ms)
+✔ Anthropic adapter sends only intended test key, checks provider error and parses text (0.591503ms)
+✔ stream byte budget rejects chunked multibyte payloads (15.996965ms)
+✔ malformed JSON is rejected (0.367585ms)
+✔ uncooperative adapter cannot hang the runtime (21.057667ms)
+✔ deadline cancels signal (9.880149ms)
+✔ non-text, empty and oversized responses are rejected (0.783353ms)
+✔ reject unknown executable fields before execution (0.230778ms)
+✔ deny cross-origin metadata before network access (0.510561ms)
+✔ reject invalid evidence values (0.413104ms)
+✔ human consent time does not consume per-artifact network budget (26.579911ms)
+✔ artifact transport rejects insecure external HTTP and URL credentials (0.707969ms)
+✔ declared oversize, missing body and invalid deadline fail closed (1.107232ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.542978
+ℹ start of coverage report
+ℹ ---------------------------------------------------------------
+ℹ file           | line % | branch % | funcs % | uncovered lines
+ℹ ---------------------------------------------------------------
+ℹ app            |        |          |         | 
+ℹ  grounding.mjs | 100.00 |    91.89 |  100.00 | 
+ℹ  runtime.mjs   | 100.00 |    89.61 |   96.77 | 
+ℹ  safety.mjs    | 100.00 |    95.65 |   83.33 | 
+ℹ ---------------------------------------------------------------
+ℹ all files      | 100.00 |    90.65 |   96.36 | 
+ℹ ---------------------------------------------------------------
+ℹ end of coverage report
