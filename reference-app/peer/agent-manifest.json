@@ -1,0 +1,77 @@
+{
+  "brand": "Buyer Relay Assistant",
+  "networks": [
+    {
+      "name": "buyer_relay",
+      "front_man": "buyer_coordinator",
+      "hocon": "./buyer_relay.network.json",
+      "description": "Read the public procurement checklist and ask a seller agent for public renewal guidance.",
+      "tags": [
+        "saas-renewal",
+        "procurement"
+      ],
+      "sample_queries": [
+        "What should I verify before approving a SaaS renewal?",
+        "Ask Renewal Relay for its public renewal guidance.",
+        "Can you authorize our purchase?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8891"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "One explicitly permitted partner, subject to visitor consent; public read-only actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "buyer_relay",
+    "front_man": "buyer_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#225658"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "buyer_relay",
+        "front_man": "buyer_coordinator",
+        "aliases": [
+          "buyer_relay",
+          "buyer_coordinator"
+        ],
+        "url": "buyer_relay"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_buyer_checklist"
+    ]
+  }
+}

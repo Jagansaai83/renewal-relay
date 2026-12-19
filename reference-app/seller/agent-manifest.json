@@ -1,0 +1,78 @@
+{
+  "brand": "Renewal Relay Assistant",
+  "networks": [
+    {
+      "name": "renewal_relay",
+      "front_man": "renewal_coordinator",
+      "hocon": "./renewal_relay.network.json",
+      "description": "Assess anonymized renewal signals and ask a buyer agent for the public procurement checklist.",
+      "tags": [
+        "saas-renewal",
+        "procurement"
+      ],
+      "sample_queries": [
+        "Review the current account evidence and recommend next steps.",
+        "Ask Buyer Relay for its public procurement checklist.",
+        "Can you send an email or commit to pricing?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8892"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "One explicitly permitted partner, subject to visitor consent; public read-only actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "renewal_relay",
+    "front_man": "renewal_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#225658"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "renewal_relay",
+        "front_man": "renewal_coordinator",
+        "aliases": [
+          "renewal_relay",
+          "renewal_coordinator"
+        ],
+        "url": "renewal_relay"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_renewal_guidance",
+      "read_account_evidence"
+    ]
+  }
+}

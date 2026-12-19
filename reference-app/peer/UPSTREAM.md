@@ -1,0 +1,1 @@
+Browser runtime copied unchanged from https://github.com/cognizant-ai-labs/agentic-web commit b33d11b22326668f030ab7496083980b0b6fc5db. Apache 2.0 license in runtime/LICENSE.txt. Original application code is MIT.

@@ -1,0 +1,40 @@
+Network: renewal_relay
+Front agent: renewal_coordinator
+Agents: 2
+Toolbox agents for website actions: 2, 2 of them added by this build for names agents list
+  - renewal_coordinator: 1217 instruction chars (+0 CRUSE context added by the runtime); tools: [website_get_renewal_guidance, http://localhost:8892/buyer_relay, website_read_account_evidence, risk_analyst]
+  - risk_analyst: 211 instruction chars (+0 CRUSE context added by the runtime); tools: [website_read_account_evidence]
+  - website_get_renewal_guidance: toolbox agent for the website action get_renewal_guidance (added)
+  - website_read_account_evidence: toolbox agent for the website action read_account_evidence (added)
+Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
+Partner tools: buyer_relay -> http://localhost:8892/buyer_relay ("Buyer Relay")
+  Before hosting: http://localhost:8892/buyer_relay works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.
+OK: wrote these files:
+  - reference-app/seller/renewal_relay.network.json
+  - reference-app/seller/agent-mcp.json
+  - reference-app/seller/.well-known/nsdeploy.json
+  - reference-app/seller/.well-known/nsdeploy-agent.json
+  - reference-app/seller/bridge/action-bridge.html
+  - reference-app/seller/bridge/agent-manifest.json
+Network: renewal_relay
+Front agent: renewal_coordinator
+Agents: 2
+Toolbox agents for website actions: 2, 2 of them added by this build for names agents list
+  - renewal_coordinator: 1217 instruction chars (+0 CRUSE context added by the runtime); tools: [website_get_renewal_guidance, http://localhost:8892/buyer_relay, website_read_account_evidence, risk_analyst]
+  - risk_analyst: 211 instruction chars (+0 CRUSE context added by the runtime); tools: [website_read_account_evidence]
+  - website_get_renewal_guidance: toolbox agent for the website action get_renewal_guidance (added)
+  - website_read_account_evidence: toolbox agent for the website action read_account_evidence (added)
+Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
+Partner tools: buyer_relay -> http://localhost:8892/buyer_relay ("Buyer Relay")
+  Before hosting: http://localhost:8892/buyer_relay works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.
+OK: these files are up to date:
+  - reference-app/seller/renewal_relay.network.json
+  - reference-app/seller/agent-mcp.json
+  - reference-app/seller/.well-known/nsdeploy.json
+  - reference-app/seller/.well-known/nsdeploy-agent.json
+  - reference-app/seller/bridge/action-bridge.html
+  - reference-app/seller/bridge/agent-manifest.json

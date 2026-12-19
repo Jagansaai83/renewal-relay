@@ -1,0 +1,53 @@
+name: Official reference conformance (local scripted)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: b33d11b22326668f030ab7496083980b0b6fc5db
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify official runtime and built assets
+        run: |
+          for site in seller peer; do
+            diff -qr "reference-app/$site/runtime" upstream/skills/agentify-website/runtime
+            node upstream/skills/agentify-website/scripts/build_network.mjs reference-app/$site/*.hocon --manifest "reference-app/$site/agent-manifest.json" --check
+          done
+      - name: Run official local scripted checker
+        shell: bash
+        run: |
+          mkdir -p conformance-results
+          node upstream/skills/agentify-website/scripts/serve_site.mjs reference-app/seller --port 8891 >conformance-results/seller-server.log 2>&1 &
+          s=$!
+          node upstream/skills/agentify-website/scripts/serve_site.mjs reference-app/peer --host localhost --port 8892 >conformance-results/buyer-server.log 2>&1 &
+          b=$!
+          trap 'kill "$s" "$b" 2>/dev/null || true' EXIT
+          for url in http://127.0.0.1:8891/ http://localhost:8892/; do
+            curl --fail --retry 10 --retry-connrefused "$url" >/dev/null
+          done
+          set +e
+          node upstream/conformance/check_site.mjs http://127.0.0.1:8891/ --local-site --scripted-only --json >conformance-results/seller.json
+          a=$?
+          node upstream/conformance/check_site.mjs http://localhost:8892/ --local-site --scripted-only --json >conformance-results/buyer.json
+          c=$?
+          set -e
+          echo "Seller exit: $a; buyer exit: $c; real model checks skipped"
+          test "$a" -eq 0 && test "$c" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-scripted-conformance
+          path: conformance-results/

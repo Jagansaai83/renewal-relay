@@ -1,0 +1,23 @@
+node:os:218
+  const data = getInterfaceAddresses();
+               ^
+
+SystemError [ERR_SYSTEM_ERROR]: A system error occurred: uv_interface_addresses returned Unknown system error 1 (Unknown system error 1)
+    at Object.networkInterfaces (node:os:218:16)
+    at new AddressGuard (file:///workspace/scratch/74860882b269/agentic-web-reference/conformance/address_guard.mjs:37:70)
+    at file:///workspace/scratch/74860882b269/agentic-web-reference/conformance/check_site.mjs:1009:135
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  code: 'ERR_SYSTEM_ERROR',
+  info: {
+    errno: 1,
+    code: 'Unknown system error 1',
+    message: 'Unknown system error 1',
+    syscall: 'uv_interface_addresses'
+  },
+  errno: [Getter/Setter],
+  syscall: [Getter/Setter]
+}
+
+Node.js v24.24.0

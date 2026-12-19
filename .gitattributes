@@ -1,0 +1,3 @@
+# Preserve the exact bytes of the pinned upstream runtime, even on Windows.
+reference-app/seller/runtime/** -text
+reference-app/peer/runtime/** -text

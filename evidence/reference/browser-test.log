@@ -1,0 +1,5 @@
+PASS: Reference browser boot, evidence form, provider tool-call/receipt loop with intercepted mock SSE, no key sent to site artifacts.
+PASS: Non-allowlisted peer request blocked before any peer contact.
+PASS: Visitor denial caused zero partner requests.
+PASS: Approved peer network fetched after consent; buyer model and public read tool exercised; no authorization or cookie sent to peer.
+PASS: 390px viewport no horizontal overflow.

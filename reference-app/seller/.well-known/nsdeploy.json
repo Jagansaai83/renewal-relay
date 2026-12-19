@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "renewal_relay",
+      "front_man": "renewal_coordinator",
+      "aliases": [
+        "renewal_relay",
+        "renewal_coordinator"
+      ],
+      "url": "renewal_relay"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
