@@ -157,13 +157,13 @@ export function createModelAdapter(config, fetcher = fetch) {
     const body = anth
       ? {
           model: config.model,
-          max_tokens: 500,
+          max_tokens: 1500,
           system: instructions,
           messages: [{ role: "user", content: request }],
         }
       : {
           model: config.model,
-          max_tokens: 500,
+          max_tokens: 1500,
           messages: [
             { role: "system", content: instructions },
             { role: "user", content: request },

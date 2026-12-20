@@ -27,6 +27,15 @@ const elem = (tag, text) => {
   e.textContent = text;
   return e;
 };
+function renderAI(text) {
+  const root = elem("div", "");
+  root.className = "ai-response";
+  for (const raw of text.split(String.fromCharCode(10))) {
+    const line = raw.trim();
+    if (line) root.append(elem("p", line.replaceAll("**", "")));
+  }
+  return root;
+}
 function trace(action, detail) {
   const li = elem("li", action + " · " + detail);
   $("trace").append(li);
@@ -137,7 +146,7 @@ async function run() {
     render();
     $("output").append(
       elem("h3", "Coordinator suggestions"),
-      elem("pre", result),
+      renderAI(result),
     );
     $("status").textContent = "Awaiting review";
   } catch (e) {
@@ -264,7 +273,7 @@ $("peer").onclick = async () => {
     });
     $("peerresult").replaceChildren(
       elem("h3", "Peer response (run locally)"),
-      elem("pre", result),
+      renderAI(result),
     );
     if (plan && shared) {
       plan.peerReview = {
